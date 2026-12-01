@@ -23,7 +23,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@janssenproject/cedarling_wasm": "2.5.0",
+    "@janssenproject/cedarling_wasm": "2.6.1",
     "better-sqlite3": "13.0.3",
     "fflate": "0.8.3",
     "next": "16.4.1",
