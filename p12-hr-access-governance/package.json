@@ -23,7 +23,7 @@
     "test:docker": "node scripts/test-docker.ts"
   },
   "dependencies": {
-    "better-sqlite3": "13.0.3",
+    "better-sqlite3": "13.2.0",
     "cookie": "2.0.1",
     "express": "5.2.1",
     "openid-client": "6.8.8",
