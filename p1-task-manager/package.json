@@ -25,7 +25,7 @@
     "@fastify/cookie": "11.1.5",
     "@fastify/helmet": "13.2.0",
     "@fastify/static": "10.1.8",
-    "@fastify/swagger": "9.9.2",
+    "@fastify/swagger": "9.9.5",
     "@janssenproject/cedarling_wasm": "2.5.0",
     "better-sqlite3": "13.0.3",
     "fastify": "5.12.6",
