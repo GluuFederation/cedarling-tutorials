@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@janssenproject/cedarling_wasm": "2.5.0",
-    "better-sqlite3": "13.0.3",
+    "better-sqlite3": "13.2.0",
     "fflate": "0.8.3",
     "next": "16.4.1",
     "openid-client": "6.8.8",
