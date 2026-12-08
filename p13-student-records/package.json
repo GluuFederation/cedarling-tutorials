@@ -24,20 +24,20 @@
     "test:docker": "node scripts/test-docker.ts"
   },
   "dependencies": {
-    "better-sqlite3": "13.0.3",
+    "better-sqlite3": "13.2.0",
     "cookie": "2.0.1",
     "express": "5.2.1",
     "openid-client": "6.8.8",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-router": "8.4.0"
+    "react-router": "8.5.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.11",
     "@types/better-sqlite3": "9.6.0",
     "@types/express": "5.0.6",
     "@types/node": "24.19.0",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "jsdom": "30.1.1",
     "typescript": "6.0.3",

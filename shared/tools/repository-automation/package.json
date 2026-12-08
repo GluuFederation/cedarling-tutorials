@@ -14,7 +14,7 @@
     "validate:tutorials": "node validate-tutorials.mjs --repository ../../.."
   },
   "devDependencies": {
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.0",
     "jsdom": "30.1.1",
     "mdast-util-from-markdown": "2.0.3",
     "sharp": "0.35.5",
