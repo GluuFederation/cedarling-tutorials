@@ -26,7 +26,7 @@
     "@fastify/helmet": "13.2.0",
     "@fastify/static": "11.0.0",
     "@fastify/swagger": "9.9.5",
-    "@janssenproject/cedarling_wasm": "2.7.0",
+    "@janssenproject/cedarling_wasm": "2.7.1",
     "better-sqlite3": "13.2.0",
     "fastify": "5.12.6",
     "fflate": "0.8.3",
@@ -50,7 +50,7 @@
     "tsx": "4.23.12",
     "typescript": "6.0.3",
     "typescript-eslint": "8.68.0",
-    "vite": "8.2.4",
+    "vite": "8.3.7",
     "vitest": "4.1.12"
   },
   "pnpm": {

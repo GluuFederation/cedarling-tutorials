@@ -1,5 +1,40 @@
 import { execFileSync } from "node:child_process";
-import { expect, type Page, test } from "@playwright/test";
+import {
+  type BrowserContext,
+  type BrowserContextOptions,
+  test as base,
+  expect,
+  type Page,
+} from "@playwright/test";
+
+const test = base.extend<{
+  newContext: (options?: BrowserContextOptions) => Promise<BrowserContext>;
+}>({
+  newContext: [
+    async ({ browser }, use) => {
+      const contexts: BrowserContext[] = [];
+      const errors: unknown[] = [];
+      try {
+        await use(async (options) => {
+          const context = await browser.newContext(options);
+          contexts.push(context);
+          return context;
+        });
+      } catch (error) {
+        errors.push(error);
+      }
+      const results = await Promise.allSettled(
+        contexts.map((context) => context.close()),
+      );
+      for (const result of results) {
+        if (result.status === "rejected") errors.push(result.reason);
+      }
+      if (errors.length)
+        throw new AggregateError(errors, "Browser context fixture failed");
+    },
+    { timeout: 30_000 },
+  ],
+});
 
 async function signIn(
   page: Page,
@@ -77,15 +112,15 @@ async function replayForbiddenApproval(page: Page): Promise<void> {
 }
 
 test("denies the three unsafe editorial workflows and permits valid publication", async ({
-  browser,
+  newContext,
 }) => {
   test.setTimeout(60_000);
 
-  const rileyContext = await browser.newContext();
-  const anaContext = await browser.newContext();
-  const omarContext = await browser.newContext();
-  try {
-    const riley = await rileyContext.newPage();
+  const rileyContext = await newContext();
+  const anaContext = await newContext();
+  const omarContext = await newContext();
+  const riley = await rileyContext.newPage();
+  await test.step("Enforce author permissions in hydrated and native forms", async () => {
     const rejectedOrigin = await riley.request.post(
       "http://127.0.0.1:17004/articles/article-launch-brief",
     );
@@ -138,19 +173,17 @@ test("denies the three unsafe editorial workflows and permits valid publication"
     );
 
     // The same Server Action can be submitted before client hydration finishes.
-    const nativeContext = await browser.newContext({
+    const nativeContext = await newContext({
       javaScriptEnabled: false,
       storageState: await rileyContext.storageState(),
     });
-    try {
-      const nativePage = await nativeContext.newPage();
-      await nativePage.goto(riley.url());
-      await replayForbiddenApproval(nativePage);
-    } finally {
-      await nativeContext.close();
-    }
+    const nativePage = await nativeContext.newPage();
+    await nativePage.goto(riley.url());
+    await replayForbiddenApproval(nativePage);
+  });
 
-    const ana = await anaContext.newPage();
+  const ana = await anaContext.newPage();
+  await test.step("Bind approval and publication to the current revision", async () => {
     await signIn(ana, "Ana", "ana");
     await openArticle(ana, "Fresh editorial story");
     await expect(
@@ -211,8 +244,10 @@ test("denies the three unsafe editorial workflows and permits valid publication"
       "Current revision published",
     );
     await expect(ana.getByText("Published", { exact: true })).toBeVisible();
+  });
 
-    const omar = await omarContext.newPage();
+  const omar = await omarContext.newPage();
+  await test.step("Recheck reviewer authority before publication", async () => {
     await signIn(omar, "Omar", "omar");
     await openArticle(omar, "Partner announcement");
     await omar.getByRole("button", { name: "Approve revision" }).click();
@@ -229,7 +264,9 @@ test("denies the three unsafe editorial workflows and permits valid publication"
       "This action is not allowed",
     );
     await expect(ana.getByText("Published", { exact: true })).toHaveCount(0);
+  });
 
+  await test.step("Publish an approved revision and exercise error recovery", async () => {
     await openArticle(ana, "Editorial handbook");
     await ana.getByRole("button", { name: "Approve revision" }).click();
     await expect(ana.getByRole("status")).toContainText(
@@ -259,7 +296,9 @@ test("denies the three unsafe editorial workflows and permits valid publication"
       ),
       ana.getByRole("button", { name: "Try again" }).click(),
     ]);
+  });
 
+  await test.step("Invalidate signed-out sessions and reject replay", async () => {
     // The account menu submits a native form, not a fetch-based Server Action.
     const session = (await rileyContext.cookies()).find(
       (cookie) => cookie.name === "p4_session",
@@ -282,9 +321,5 @@ test("denies the three unsafe editorial workflows and permits valid publication"
     });
     expect(replay.status()).toBe(307);
     expect(replay.headers().location).toContain("/?expired=1");
-  } finally {
-    await rileyContext.close();
-    await anaContext.close();
-    await omarContext.close();
-  }
+  });
 });
