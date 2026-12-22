@@ -7,7 +7,7 @@ import {
   type JSONWebKeySet,
 } from "jose";
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 import {
   p1TaskScopes,
@@ -73,6 +73,61 @@ function formAction(html: string): string {
 function pkceChallenge(verifier: string): string {
   return createHash("sha256").update(verifier).digest("base64url");
 }
+
+describe("request Host validation", () => {
+  let app: ReturnType<typeof createApp>;
+
+  beforeAll(async () => {
+    app = createApp(await createProvider(config));
+  });
+
+  it.each([
+    "localhost:18001",
+    "127.0.0.1:18001",
+    "[::1]:18001",
+    "identity-provider:18001",
+    "auth.example.test",
+    "auth.example.test:443",
+    "auth.example.test.",
+  ])(
+    "accepts the valid authority %s without changing the issuer",
+    async (host) => {
+      const response = await request(app)
+        .get("/.well-known/openid-configuration")
+        .set("Host", host);
+      expect(response.status).toBe(200);
+      expect(response.body.issuer).toBe(config.issuer);
+    },
+  );
+
+  it.each([
+    "localhost/path",
+    "localhost\\other.test",
+    "localhost?query",
+    "localhost#fragment",
+    "user@localhost",
+    "localhost,other.test",
+    "local host:18001",
+    "local\thost:18001",
+    "localhost%2fother.test",
+    "localhost:",
+    "localhost:0",
+    "localhost:65536",
+    "[::1",
+    "::1",
+    "[not-an-ip]:18001",
+  ])(
+    "rejects the malformed authority %s before serving discovery",
+    async (host) => {
+      const response = await request(app)
+        .get("/.well-known/openid-configuration")
+        .set("Host", host);
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: "invalid_host" });
+      expect(response.headers.location).toBeUndefined();
+    },
+  );
+});
 
 describe("development interactions", () => {
   it("issues the P1 JWT token set after default login and explicit consent", async () => {
