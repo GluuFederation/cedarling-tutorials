@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@fastify/cookie": "11.1.5",
-    "@fastify/helmet": "13.2.0",
+    "@fastify/helmet": "13.2.1",
     "@fastify/static": "11.0.0",
     "@fastify/swagger": "9.9.5",
     "@janssenproject/cedarling_wasm": "2.7.1",
