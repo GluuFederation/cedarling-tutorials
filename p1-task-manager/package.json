@@ -22,7 +22,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json && tsc --noEmit -p tsconfig.web.json"
   },
   "dependencies": {
-    "@fastify/cookie": "11.1.5",
+    "@fastify/cookie": "11.1.6",
     "@fastify/helmet": "13.2.0",
     "@fastify/static": "11.0.0",
     "@fastify/swagger": "9.9.5",
